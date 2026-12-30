@@ -1187,7 +1187,8 @@ export default function App() {
     onCancel: () => key && runIds.current[`chat-${key}`] && api.claudeCancel(runIds.current[`chat-${key}`]),
     onClear: () => key && update(key, (s) => ({ ...s, chat: [] })),
     onHide: () => setChatOpen(false),
-    canPromote: !!analysis,
+    // Not while the analysis re-runs: its result replaces the findings and would drop the new one.
+    canPromote: !!analysis && !run?.running,
     onPromote: promoteAnswer,
     onOpenFinding: (id: string) => {
       const i = analysis?.findings.findIndex((f) => findingId(f) === id) ?? -1;
