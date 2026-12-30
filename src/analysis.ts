@@ -643,11 +643,13 @@ export function parsePromote(answer: unknown): { finding: Finding } | { none: st
 
 /**
  * The question and the whole answer of a chat turn, when item i is the turn's last answer. An answer can come
- * in several parts with tool calls between them; the turn runs to the next question.
+ * in several parts with tool calls between them; the turn runs to the next question. Once a note follows (a finding
+ * was added, or there was nothing to track), the turn has no action.
  */
 export function chatTurn(chat: { role: string; text: string }[], i: number): { question: string; answer: string } | null {
   if (chat[i]?.role !== "assistant") return null;
-  for (let j = i + 1; j < chat.length && chat[j].role !== "user"; j++) if (chat[j].role === "assistant") return null;
+  // A later answer in the same turn takes the action; a note means this turn was already turned into a finding.
+  for (let j = i + 1; j < chat.length && chat[j].role !== "user"; j++) if (chat[j].role === "assistant" || chat[j].role === "note") return null;
   let q = i;
   while (q >= 0 && chat[q].role !== "user") q--;
   if (q < 0) return null;
